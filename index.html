@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CorpTech Manager | Gestão de TI</title>
+  <script>
+    const tema = localStorage.getItem("corptech-tema");
+    if (tema === "dark") document.documentElement.classList.add("dark");
+  </script>
+  <style>
+    html.dark body {
+      background-color: #0f172a !important;
+    }
+    body {
+      background-color: #f0f2f5;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <!-- Menu lateral -->
+    <aside class="sidebar">
+
+      <div class="sidebar-logo">
+        <span class="logo-icone">⬡</span>
+        <span class="logo-texto">CorpTech</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item ativo" data-secao="dashboard">
+          <span class="nav-icone">■</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-secao="funcionarios">
+          <span class="nav-icone">◉</span>
+          <span>Funcionários</span>
+        </a>
+        <a href="#" class="nav-item" data-secao="inventario">
+          <span class="nav-icone">◫</span>
+          <span>Inventário</span>
+        </a>
+        <a href="#" class="nav-item" data-secao="infraestrutura">
+          <span class="nav-icone">◈</span>
+          <span>Infraestrutura</span>
+        </a>
+        <a href="#" class="nav-item" data-secao="seguranca">
+          <span class="nav-icone">◆</span>
+          <span>Segurança</span>
+        </a>
+        <a href="#" class="nav-item" data-secao="chamados">
+          <span class="nav-icone">◎</span>
+          <span>Chamados</span>
+        </a>
+        <a href="#" class="nav-item" data-secao="historico">
+          <span class="nav-icone">◱</span>
+          <span>Histórico</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-tema">
+        <button type="button" id="btn-tema" title="Alternar tema">
+          <span id="tema-icone">◐</span>
+          <span id="tema-texto">Tema Escuro</span>
+        </button>
+      </div>
+
+      <div class="sidebar-rodape">
+        <p id="empresa-nome">CorpTech Solutions</p>
+        <p>Gestão de TI</p>
+      </div>
+
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main class="conteudo">
+
+      <!-- Cabeçalho -->
+      <header class="cabecalho">
+        <div>
+          <h1 id="secao-titulo">Dashboard</h1>
+          <p class="subtitulo">CorpTech Manager — Ambiente Corporativo de TI</p>
+        </div>
+        <div class="cabecalho-direito">
+          <div class="relogio">
+            <p>Data e hora</p>
+            <span id="hora">00:00:00</span>
+          </div>
+          <div class="usuario-info">
+            <div class="usuario-dados">
+              <span class="usuario-nome" id="usuario-nome"></span>
+              <span class="usuario-cargo" id="usuario-cargo"></span>
+            </div>
+            <button type="button" id="btn-logout">Sair</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ─── DASHBOARD ─── -->
+      <section id="secao-dashboard">
+
+        <!-- Linha 1 — métricas da empresa -->
+        <div class="cartoes">
+          <div class="cartao azul">
+            <p class="cartao-titulo">Funcionários</p>
+            <span class="cartao-valor" id="total-funcionarios">0</span>
+          </div>
+          <div class="cartao verde">
+            <p class="cartao-titulo">PCs Online</p>
+            <span class="cartao-valor" id="total-pcs-online">0</span>
+          </div>
+          <div class="cartao roxo">
+            <p class="cartao-titulo">Servidores</p>
+            <span class="cartao-valor" id="total-servidores">0</span>
+          </div>
+          <div class="cartao vermelho">
+            <p class="cartao-titulo">Alertas</p>
+            <span class="cartao-valor" id="total-alertas">0</span>
+          </div>
+        </div>
+
+        <!-- Linha 2 — métricas de chamados -->
+        <div class="cartoes">
+          <div class="cartao vermelho">
+            <p class="cartao-titulo">Chamados Abertos</p>
+            <span class="cartao-valor" id="dash-abertos">0</span>
+          </div>
+          <div class="cartao amarelo">
+            <p class="cartao-titulo">Em Atendimento</p>
+            <span class="cartao-valor" id="dash-atendimento">0</span>
+          </div>
+          <div class="cartao verde">
+            <p class="cartao-titulo">Resolvidos Hoje</p>
+            <span class="cartao-valor" id="dash-resolvidos">0</span>
+          </div>
+          <div class="cartao azul">
+            <p class="cartao-titulo">Taxa de Resolução</p>
+            <span class="cartao-valor" id="dash-taxa">0%</span>
+          </div>
+        </div>
+
+        <!-- Linha 3 — grids -->
+        <div class="dashboard-grid">
+
+          <div class="card-section">
+            <h2 class="section-titulo">Status dos Servidores</h2>
+            <ul id="lista-servidores-dash"></ul>
+          </div>
+
+          <div class="card-section">
+            <h2 class="section-titulo">Alertas de Segurança Recentes</h2>
+            <ul id="lista-alertas-dash"></ul>
+          </div>
+
+        </div>
+
+        <!-- Linha 4 — chamados e gráfico -->
+        <div class="dashboard-grid">
+
+          <div class="card-section">
+            <h2 class="section-titulo">Últimos Chamados Abertos</h2>
+            <ul id="lista-ultimos-chamados" class="dash-lista"></ul>
+            <p id="ultimos-chamados-vazio" class="lista-vazia" style="display:none;">Nenhum chamado aberto.</p>
+          </div>
+
+          <div class="card-section">
+            <h2 class="section-titulo">Chamados por Prioridade</h2>
+            <div id="grafico-prioridade" class="grafico-barras"></div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ─── FUNCIONÁRIOS ─── -->
+      <section id="secao-funcionarios" class="oculto">
+
+        <div class="card-section">
+          <div class="tabela-header">
+            <h2 class="section-titulo">Funcionários</h2>
+            <input type="text" id="busca-funcionarios" placeholder="Buscar funcionário..." />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Cargo</th>
+                <th>Departamento</th>
+                <th>E-mail</th>
+                <th>Ramal</th>
+                <th>PC Vinculado</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-funcionarios"></tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ─── INVENTÁRIO ─── -->
+      <section id="secao-inventario" class="oculto">
+
+        <div class="card-section">
+          <div class="tabela-header">
+            <h2 class="section-titulo">Computadores</h2>
+            <div style="display:flex; gap:10px;">
+              <input type="text" id="busca-inventario" placeholder="Buscar hostname ou usuário..." />
+              <select id="filtro-depto">
+                <option value="todos">Todos os departamentos</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Hostname</th>
+                <th>Tipo</th>
+                <th>Sistema Operacional</th>
+                <th>RAM</th>
+                <th>Armazenamento</th>
+                <th>Departamento</th>
+                <th>Usuário</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-computadores"></tbody>
+          </table>
+        </div>
+
+        <div class="card-section">
+          <h2 class="section-titulo">Servidores</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Hostname</th>
+                <th>Função</th>
+                <th>IP</th>
+                <th>Sistema Operacional</th>
+                <th>RAM</th>
+                <th>CPU</th>
+                <th>Disco</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-servidores"></tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ─── INFRAESTRUTURA ─── -->
+      <section id="secao-infraestrutura" class="oculto">
+
+        <div class="cartoes">
+          <div class="cartao verde">
+            <p class="cartao-titulo">Dispositivos Online</p>
+            <span class="cartao-valor" id="infra-online">0</span>
+          </div>
+          <div class="cartao vermelho">
+            <p class="cartao-titulo">Dispositivos Offline</p>
+            <span class="cartao-valor" id="infra-offline">0</span>
+          </div>
+          <div class="cartao amarelo">
+            <p class="cartao-titulo">Em Alerta</p>
+            <span class="cartao-valor" id="infra-alerta">0</span>
+          </div>
+          <div class="cartao azul">
+            <p class="cartao-titulo">Média CPU</p>
+            <span class="cartao-valor" id="infra-cpu">0%</span>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <h2 class="section-titulo">Dispositivos de Rede</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Hostname</th>
+                <th>Tipo</th>
+                <th>IP</th>
+                <th>Portas</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-rede"></tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ─── SEGURANÇA ─── -->
+      <section id="secao-seguranca" class="oculto">
+
+        <div class="cartoes">
+          <div class="cartao vermelho">
+            <p class="cartao-titulo">Alertas Críticos</p>
+            <span class="cartao-valor" id="seg-criticos">0</span>
+          </div>
+          <div class="cartao amarelo">
+            <p class="cartao-titulo">Alertas Altos</p>
+            <span class="cartao-valor" id="seg-altos">0</span>
+          </div>
+          <div class="cartao azul">
+            <p class="cartao-titulo">Alertas Médios</p>
+            <span class="cartao-valor" id="seg-medios">0</span>
+          </div>
+          <div class="cartao verde">
+            <p class="cartao-titulo">Total de Eventos</p>
+            <span class="cartao-valor" id="seg-total">0</span>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <h2 class="section-titulo">Eventos de Segurança</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Tipo de Evento</th>
+                <th>Origem</th>
+                <th>Alvo</th>
+                <th>Severidade</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-seguranca"></tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ─── CHAMADOS ─── -->
+      <section id="secao-chamados" class="oculto">
+
+        <div class="cartoes">
+          <div class="cartao azul">
+            <p class="cartao-titulo">Total</p>
+            <span class="cartao-valor" id="cham-total">0</span>
+          </div>
+          <div class="cartao amarelo">
+            <p class="cartao-titulo">Em Atendimento</p>
+            <span class="cartao-valor" id="cham-atendimento">0</span>
+          </div>
+          <div class="cartao vermelho">
+            <p class="cartao-titulo">Críticos</p>
+            <span class="cartao-valor" id="cham-criticos">0</span>
+          </div>
+          <div class="cartao verde">
+            <p class="cartao-titulo">Resolvidos</p>
+            <span class="cartao-valor" id="cham-resolvidos">0</span>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <div class="tabela-header">
+            <h2 class="section-titulo">Chamados Automáticos</h2>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="filtro-cham-status">
+                <option value="todos">Todos os status</option>
+                <option value="aberto">Aberto</option>
+                <option value="atendimento">Em Atendimento</option>
+              </select>
+              <select id="filtro-cham-prioridade">
+                <option value="todos">Todas as prioridades</option>
+                <option value="critica">Crítica</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+              </select>
+              <input type="date" id="filtro-cham-data" title="Filtrar por data de criação" />
+              <button type="button" id="btn-limpar-filtros">Limpar Filtros</button>
+              <button type="button" id="btn-limpar-chamados">Limpar Resolvidos</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Protocolo</th>
+                <th>Descrição</th>
+                <th>Origem</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Gerado em</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-chamados-auto"></tbody>
+          </table>
+          <p id="chamados-vazio" class="lista-vazia" style="display:none;">Nenhum chamado encontrado.</p>
+        </div>
+
+      </section>
+
+      <!-- ─── HISTÓRICO ─── -->
+      <section id="secao-historico" class="oculto">
+
+        <div class="card-section">
+          <div class="tabela-header">
+            <h2 class="section-titulo">Histórico de Chamados Resolvidos</h2>
+            <div style="display:flex; gap:10px;">
+              <button type="button" id="btn-exportar-historico">Exportar</button>
+              <button type="button" id="btn-limpar-historico">Limpar Histórico</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Protocolo</th>
+                <th>Descrição</th>
+                <th>Origem</th>
+                <th>Prioridade</th>
+                <th>Gerado em</th>
+                <th>Resolvido em</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-historico"></tbody>
+          </table>
+          <p id="historico-vazio" class="lista-vazia" style="display:none;">Nenhum chamado resolvido ainda.</p>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+      <!-- Modal de logout -->
+      <div id="modal-logout" class="modal-overlay oculto">
+        <div class="modal">
+          <h3 class="modal-titulo">Sair do Sistema</h3>
+          <p class="modal-texto">Tem certeza que deseja encerrar sua sessão?</p>
+          <div class="modal-acoes">
+            <button type="button" id="modal-logout-cancelar">Cancelar</button>
+            <button type="button" id="modal-logout-confirmar">Sair</button>
+          </div>
+        </div>
+      </div>
+    
+        <!-- Modal de exportação -->
+  <div id="modal-exportar" class="modal-overlay oculto">
+    <div class="modal">
+      <h3 class="modal-titulo">Exportar Histórico</h3>
+      <p class="modal-texto">Selecione o formato de exportação:</p>
+      <div class="modal-acoes">
+        <button type="button" id="modal-exportar-cancelar">Cancelar</button>
+        <button type="button" id="modal-exportar-excel">Excel</button>
+        <button type="button" id="modal-exportar-pdf">PDF</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Modal histórico vazio -->
+  <div id="modal-exportar-vazio" class="modal-overlay oculto">
+    <div class="modal">
+      <h3 class="modal-titulo">Exportar Histórico</h3>
+      <p class="modal-texto">Não há chamados resolvidos para exportar.</p>
+      <div class="modal-acoes">
+        <button type="button" id="modal-exportar-vazio-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="dados.js"></script>
+  <script src="script.js"></script>
+
+</body>
+
+</html>

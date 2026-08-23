@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CorpTech Manager | Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="login-page">
+
+  <div class="login-wrapper">
+
+    <div class="login-box">
+
+      <div class="login-logo">
+        <span class="login-logo-icone">⬡</span>
+        <span class="login-logo-texto">CorpTech</span>
+      </div>
+
+      <h2 class="login-titulo">Acesso ao Sistema</h2>
+      <p class="login-subtitulo">Central de Gestão de TI</p>
+
+      <form id="formLogin">
+
+        <div class="campo">
+          <label for="usuario">Usuário</label>
+          <input
+            type="text"
+            id="usuario"
+            placeholder="seu.usuario"
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <div class="senha-wrapper">
+            <input
+              type="password"
+              id="senha"
+              placeholder="••••••••"
+              required
+            />
+            <button type="button" id="toggleSenha" aria-label="Mostrar senha">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="erro-login" class="erro-login oculto">Usuário ou senha inválidos.</p>
+
+        <button type="submit" class="btn-login">Entrar</button>
+
+      </form>
+
+      <p class="login-rodape">CorpTech Solutions • Gestão de TI</p>
+
+    </div>
+
+  </div>
+
+  <script src="dados.js"></script>
+  <script src="login.js"></script>
+
+</body>
+
+</html>
